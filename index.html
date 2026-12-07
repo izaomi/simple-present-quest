@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Present Quest - A1</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px;
+  background: #f7f8fa;
+  color: #202124;
+  font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.card {
+  width: 100%;
+  max-width: 620px;
+  padding: 32px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  padding: 8px 12px;
+  background: #f0f3f8;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.score {
+  background: #edf5f0;
+  color: #18794e;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 25px 0 8px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.track {
+  height: 6px;
+  background: #edf0f3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  width: 10%;
+  background: #315c9b;
+  transition: width .3s;
+}
+
+.verb {
+  margin: 26px 0;
+  padding: 20px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.verb small {
+  color: #6b7280;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.verb h2 {
+  font-size: 30px;
+  margin: 10px 0 5px;
+}
+
+.verb p {
+  color: #4b5563;
+  margin: 0;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+.sentence {
+  font-size: 19px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+}
+
+.option {
+  width: 100%;
+  padding: 15px;
+  background: white;
+  border: 1px solid #d8dde5;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #f5f7fa;
+  border-color: #315c9b;
+}
+
+.option.selected {
+  border: 2px solid #315c9b;
+  background: #f2f6fc;
+}
+
+.option.correct {
+  background: #eef7f1;
+  border: 2px solid #18794e;
+}
+
+.option.incorrect {
+  background: #fbefee;
+  border: 2px solid #b42318;
+}
+
+button.primary {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background: #315c9b;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #254a7d;
+}
+
+button.primary:disabled {
+  background: #aeb8c6;
+  cursor: not-allowed;
+}
+
+.feedback {
+  padding: 15px;
+  margin-top: 18px;
+  border-radius: 8px;
+  line-height: 1.5;
+  background: #f3f4f6;
+}
+
+.feedback.good {
+  background: #eef7f1;
+  color: #185c3b;
+}
+
+.feedback.bad {
+  background: #fbefee;
+  color: #8c241d;
+}
+
+.hidden {
+  display: none;
+}
+
+.finish {
+  text-align: center;
+  padding: 25px 0;
+}
+
+.finish .big {
+  font-size: 45px;
+  color: #315c9b;
+  font-weight: bold;
+}
+
+@media(max-width:480px) {
+  .card {
+    padding: 22px 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="top">
+    <span class="pill">SIMPLE PRESENT QUEST</span>
+    <span class="pill score" id="score">Score: 0/10</span>
+  </div>
+
+  <div class="progress-label">
+    <span>Progress</span>
+    <span id="count">Question 1 of 10</span>
+  </div>
+
+  <div class="track">
+    <div class="bar" id="bar"></div>
+  </div>
+
+  <section id="game">
+
+    <div class="verb">
+      <small>TODAY'S VERB</small>
+      <h2 id="verb">work</h2>
+      <p id="translation">trabalhar</p>
+    </div>
+
+    <h1>Choose the correct answer!</h1>
+
+    <div class="sentence" id="sentence">
+      She ___ at a hospital.
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div id="feedback" class="feedback hidden"></div>
+
+    <button class="primary" id="submit" disabled>
+      SUBMIT ANSWER
+    </button>
+
+  </section>
+
+  <section id="finish" class="finish hidden">
+    <h1>Activity Complete!</h1>
+    <div class="big" id="percent">80%</div>
+    <h2 id="finalscore"></h2>
+    <p id="message"></p>
+
+    <button class="primary" onclick="restart()">
+      PLAY AGAIN
+    </button>
+  </section>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+verb: "work",
+pt: "trabalhar",
+sentence: "She ___ at a hospital.",
+options: ["work", "works", "working"],
+answer: 1,
+example: "She works at a hospital."
+},
+
+{
+verb: "study",
+pt: "estudar",
+sentence: "I ___ English every day.",
+options: ["studies", "study", "studying"],
+answer: 1,
+example: "I study English every day."
+},
+
+{
+verb: "watch",
+pt: "assistir",
+sentence: "He ___ TV at night.",
+options: ["watch", "watching", "watches"],
+answer: 2,
+example: "He watches TV at night."
+},
+
+{
+verb: "play",
+pt: "jogar / tocar",
+sentence: "They ___ soccer on Sundays.",
+options: ["plays", "play", "playing"],
+answer: 1,
+example: "They play soccer on Sundays."
+},
+
+{
+verb: "like",
+pt: "gostar",
+sentence: "My sister ___ chocolate.",
+options: ["likes", "like", "liking"],
+answer: 0,
+example: "My sister likes chocolate."
+},
+
+{
+verb: "go",
+pt: "ir",
+sentence: "We ___ to school every morning.",
+options: ["goes", "going", "go"],
+answer: 2,
+example: "We go to school every morning."
+},
+
+{
+verb: "cook",
+pt: "cozinhar",
+sentence: "My father ___ dinner every day.",
+options: ["cook", "cooks", "cooking"],
+answer: 1,
+example: "My father cooks dinner every day."
+},
+
+{
+verb: "live",
+pt: "morar / viver",
+sentence: "She ___ in Brazil.",
+options: ["live", "lives", "living"],
+answer: 1,
+example: "She lives in Brazil."
+},
+
+{
+verb: "wash",
+pt: "lavar",
+sentence: "He ___ his car on Saturdays.",
+options: ["wash", "washing", "washes"],
+answer: 2,
+example: "He washes his car on Saturdays."
+},
+
+{
+verb: "dance",
+pt: "dançar",
+sentence: "They ___ at parties.",
+options: ["dance", "dances", "dancing"],
+answer: 0,
+example: "They dance at parties."
+}
+
+];
+
+let current = 0;
+let score = 0;
+let selected = null;
+let answered = false;
+
+const el = id => document.getElementById(id);
+
+function renderQuestion() {
+
+  const q = questions[current];
+
+  selected = null;
+  answered = false;
+
+  el("verb").textContent = q.verb;
+  el("translation").textContent = q.pt;
+  el("sentence").textContent = q.sentence;
+
+  el("count").textContent =
+    `Question ${current + 1} of 10`;
+
+  el("bar").style.width =
+    `${(current + 1) * 10}%`;
+
+  el("score").textContent =
+    `Score: ${score}/10`;
+
+  el("feedback").className = "feedback hidden";
+  el("feedback").textContent = "";
+
+  el("submit").disabled = true;
+  el("submit").textContent = "SUBMIT ANSWER";
+
+  el("options").innerHTML = "";
+
+  q.options.forEach((option, index) => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "option";
+
+    button.textContent =
+      `${String.fromCharCode(65 + index)}. ${option}`;
+
+    button.onclick = () => {
+
+      if (answered) return;
+
+      selected = index;
+
+      document.querySelectorAll(".option")
+        .forEach(item => {
+          item.classList.remove("selected");
+        });
+
+      button.classList.add("selected");
+
+      el("submit").disabled = false;
+
+    };
+
+    el("options").appendChild(button);
+
+  });
+
+}
+
+function submitAnswer() {
+
+  if (answered) {
+
+    if (current < questions.length - 1) {
+      current++;
+      renderQuestion();
+    } else {
+      showResults();
+    }
+
+    return;
+  }
+
+  if (selected === null) return;
+
+  answered = true;
+
+  const q = questions[current];
+  const correct = selected === q.answer;
+
+  if (correct) score++;
+
+  document.querySelectorAll(".option")
+    .forEach((button, index) => {
+
+      button.disabled = true;
+
+      if (index === q.answer) {
+        button.classList.add("correct");
+      }
+
+      if (index === selected && !correct) {
+        button.classList.add("incorrect");
+      }
+
+    });
+
+  el("score").textContent = `Score: ${score}/10`;
+
+  el("feedback").className =
+    "feedback " + (correct ? "good" : "bad");
+
+  el("feedback").innerHTML = `
+    <strong>
+      ${correct ? "Correct! +1 point" : "Not quite!"}
+    </strong>
+
+    ${correct ? "Well done!" :
+      "Correct answer: " + q.options[q.answer]}
+
+    <br><br>
+
+    ${q.example}
+
+    <br><br>
+
+    Remember: He, She and It usually take -s or -es.
+  `;
+
+  el("submit").textContent =
+    current === 9 ? "SEE FINAL RESULTS" : "NEXT QUESTION";
+
+}
+
+function showResults() {
+
+  el("game").classList.add("hidden");
+  el("finish").classList.remove("hidden");
+
+  el("percent").textContent = `${score * 10}%`;
+
+  el("finalscore").textContent =
+    `You scored ${score} out of 10!`;
+
+  el("message").textContent =
+    score >= 9
+      ? "Excellent work! You are a Simple Present star!"
+      : score >= 6
+      ? "Good job! Keep practicing!"
+      : "Good effort! Practice makes progress!";
+
+}
+
+function restart() {
+
+  current = 0;
+  score = 0;
+
+  el("game").classList.remove("hidden");
+  el("finish").classList.add("hidden");
+
+  renderQuestion();
+
+}
+
+el("submit").addEventListener("click", submitAnswer);
+
+renderQuestion();
+
+</script>
+
+</body>
+</html>
